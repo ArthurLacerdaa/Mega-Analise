@@ -104,7 +104,7 @@ def ler_csv(caminho: Path) -> list[dict]:
 
 def gravar_csv(caminho: Path, sorteios: list[dict]) -> None:
     with caminho.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")  # igual em Windows e Linux
         w.writerow(["concurso", "data", "dezenas"])
         for s in sorteios:
             w.writerow([s["concurso"], s["data"], "-".join(f"{d:02d}" for d in s["dezenas"])])
@@ -152,8 +152,21 @@ def estatisticas(loteria: str, sorteios: list[dict], ultimo: dict) -> dict:
         for d in s["dezenas"]:
             ultima_vez[d] = s["concurso"]
     n_ultimo = sorteios[-1]["concurso"]
-    if int(ultimo["numero"]) < n_ultimo:  # fonte atrasada: dados do próximo concurso estariam velhos
+    if int(ultimo["numero"]) < n_ultimo:
+        # Fonte atrasada: os dados do próximo concurso estariam velhos.
+        # Mantém os que já estavam salvos para este mesmo concurso, se houver.
         ultimo = {}
+        try:
+            antigo = json.loads((DADOS / f"{loteria}.json").read_text("utf-8"))["ultimo"]
+            if antigo["concurso"] == n_ultimo:
+                ultimo = {
+                    "acumulado": antigo.get("acumulado"),
+                    "numeroConcursoProximo": antigo.get("proximoConcurso"),
+                    "dataProximoConcurso": antigo.get("dataProximo"),
+                    "valorEstimadoProximoConcurso": antigo.get("estimativaProximo"),
+                }
+        except (OSError, ValueError, KeyError):
+            pass
 
     esperado = total * cfg["dezenas"] / cfg["maior"]
     lista_numeros = [
