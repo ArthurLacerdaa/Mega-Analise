@@ -1,107 +1,156 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-loteria="megasena">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AnalisaMega • Estatísticas</title>
-  <link rel="shortcut icon" href="favicon_io/favicon.ico" />
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AnalisaMega · Estatísticas da Mega-Sena e da Lotofácil</title>
+  <meta name="description" content="Estatísticas atualizadas da Mega-Sena e da Lotofácil: números mais e menos sorteados, atrasos, últimos resultados e gerador de jogos.">
+  <meta name="theme-color" content="#0b0f0d">
+  <link rel="icon" href="favicon_io/favicon.ico">
+  <link rel="apple-touch-icon" href="favicon_io/apple-touch-icon.png">
+  <link rel="manifest" href="favicon_io/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Tema antes de pintar a página (sem "piscar").
+    try { if (localStorage.getItem('tema') === 'claro') document.documentElement.classList.add('claro') } catch (e) {}
+  </script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="hero" role="banner">
-      <div class="hero-inner">
-        <div class="brand">
-          <h1>AnalisaMega</h1>
-          <p class="tagline">Estatísticas • Números mais sorteados da Mega-Sena</p>
+  <header class="topo">
+    <a class="marca" href="./" aria-label="AnalisaMega, início">
+      <span class="marca-bola" aria-hidden="true"></span>
+      <span>Analisa<b>Mega</b></span>
+    </a>
+    <div class="seletor" role="tablist" aria-label="Escolher loteria">
+      <button role="tab" data-loteria="megasena" aria-selected="true">Mega-Sena</button>
+      <button role="tab" data-loteria="lotofacil" aria-selected="false">Lotofácil</button>
+      <span class="seletor-fundo" aria-hidden="true"></span>
+    </div>
+    <button class="icone" id="tema" aria-label="Alternar tema claro e escuro" title="Tema">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </header>
 
-          <div class="lottery-switch" aria-label="Selecionar loteria">
-            <button class="lottery-btn active" data-loteria="mega">Mega-Sena</button>
-            <button class="lottery-btn" data-loteria="lotofacil">Lotofácil</button>
-          </div>
+  <main>
+    <!-- Último resultado -->
+    <section class="hero" aria-labelledby="t-ultimo">
+      <div class="hero-txt">
+        <p class="rotulo" id="t-ultimo">Último resultado</p>
+        <h1><span id="nome-loteria">Mega-Sena</span> <span class="concurso" id="concurso">—</span></h1>
+        <p class="sub" id="data-ultimo">Carregando…</p>
+      </div>
+      <ol class="bolas grande" id="bolas-ultimo" aria-label="Dezenas sorteadas"></ol>
+      <aside class="proximo" id="proximo" hidden>
+        <span class="selo" id="selo-acumulou" hidden>Acumulou!</span>
+        <p class="rotulo">Próximo concurso</p>
+        <p class="prox-data" id="prox-data">—</p>
+        <p class="prox-valor"><small>Estimativa</small> <b id="prox-valor">—</b></p>
+      </aside>
+    </section>
+
+    <!-- Números de destaque -->
+    <section class="kpis" aria-label="Resumo">
+      <div class="kpi"><span>Sorteios analisados</span><b id="k-total">—</b><small id="k-desde">&nbsp;</small></div>
+      <div class="kpi"><span>Mais sorteado</span><b id="k-mais">—</b><small id="k-mais-x">&nbsp;</small></div>
+      <div class="kpi"><span>Menos sorteado</span><b id="k-menos">—</b><small id="k-menos-x">&nbsp;</small></div>
+      <div class="kpi"><span>Maior atraso</span><b id="k-atraso">—</b><small id="k-atraso-x">&nbsp;</small></div>
+    </section>
+
+    <!-- Volante (mapa de calor) + detalhe -->
+    <section class="card volante-card" aria-labelledby="t-volante">
+      <div class="card-topo">
+        <div>
+          <h2 id="t-volante">O volante em números</h2>
+          <p class="desc">Cada número colorido pela métrica escolhida. Clique em um para ver os detalhes.</p>
         </div>
-
-        <div class="controls">
-          <div class="search">
-            <label for="search" class="vh">Buscar número</label>
-            <input id="search" type="number" min="1" max="60" placeholder="Buscar número (1 a 60)…">
-          </div>
-
-          <div class="buttons">
-            <button id="themeToggle" aria-pressed="false" title="Alternar tema">🌗</button>
-            <button id="refresh" title="Recarregar dados">🔁</button>
-            <button id="exportCsv" title="Exportar CSV">⬇ CSV</button>
-          </div>
+        <div class="chips" role="radiogroup" aria-label="Métrica do volante">
+          <button role="radio" aria-checked="true" data-metrica="frequencia">Todos os tempos</button>
+          <button role="radio" aria-checked="false" data-metrica="recentes">Últimos <span class="janela">100</span></button>
+          <button role="radio" aria-checked="false" data-metrica="atraso">Atraso</button>
         </div>
       </div>
-    </header>
+      <div class="volante-grid">
+        <div class="volante" id="volante" role="grid" aria-label="Volante"></div>
+        <aside class="detalhe" id="detalhe" aria-live="polite">
+          <div class="detalhe-vazio">
+            <div class="bola fantasma" aria-hidden="true">?</div>
+            <p>Escolha um número no volante</p>
+          </div>
+        </aside>
+      </div>
+      <div class="escala" aria-hidden="true"><span id="escala-min">menos</span><i></i><span id="escala-max">mais</span></div>
+    </section>
 
-    <main class="layout" role="main">
+    <!-- Rankings -->
+    <section class="rankings" aria-label="Rankings">
+      <div class="card"><h2>🔥 Mais sorteados</h2><ol class="ranking" id="r-quentes"></ol></div>
+      <div class="card"><h2>🧊 Menos sorteados</h2><ol class="ranking" id="r-frios"></ol></div>
+      <div class="card"><h2>⏳ Mais atrasados</h2><ol class="ranking" id="r-atrasados"></ol></div>
+    </section>
 
-
-      <aside class="card summary">
-        <h2>Resumo</h2>
-        <p id="totalInfo">Carregando dados…</p>
-        <div class="legend">
-          <div><span class="swatch swatch-1"></span>Frequentemente sorteados</div>
-          <div><span class="swatch swatch-2"></span>Menos frequentes</div>
+    <!-- Frequência de todos os números -->
+    <section class="card" aria-labelledby="t-freq">
+      <div class="card-topo">
+        <div>
+          <h2 id="t-freq">Frequência de cada número</h2>
+          <p class="desc">A linha tracejada é o esperado se todos saíssem igual: <b id="esperado">—</b> vezes.</p>
         </div>
-      </aside>
+      </div>
+      <div class="barras" id="barras" role="img" aria-label="Gráfico de barras da frequência de cada número"></div>
+    </section>
 
-      <section class="card topcard">
-        <h2>🎯 Top 10 (Frequência + %)</h2>
-        <ul id="top10"></ul>
+    <div class="dupla">
+      <!-- Pares e ímpares -->
+      <section class="card" aria-labelledby="t-pares">
+        <h2 id="t-pares">Pares por sorteio</h2>
+        <p class="desc">Quantas dezenas pares costumam sair. Soma média das dezenas: <b id="soma-media">—</b>.</p>
+        <div class="pares" id="pares"></div>
       </section>
 
-      <section class="card chartcard">
-        <h2>📈 Frequência Geral</h2>
-        <div class="chart-wrap">
-          <canvas id="grafico"></canvas>
-        </div>
+      <!-- Últimos resultados -->
+      <section class="card" aria-labelledby="t-ultimos">
+        <h2 id="t-ultimos">Últimos resultados</h2>
+        <ul class="ultimos" id="ultimos"></ul>
       </section>
+    </div>
 
-            <!-- ========================= -->
-      <!-- GERADOR DE JOGOS (FINAL) -->
-      <!-- ========================= -->
+    <!-- Gerador -->
+    <section class="card gerador" aria-labelledby="t-gerador">
+      <div class="card-topo">
+        <div>
+          <h2 id="t-gerador">Gerador de jogos</h2>
+          <p class="desc">Monte um jogo a partir das estatísticas. Escolha o estilo:</p>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Estilo do jogo">
+          <button role="radio" aria-checked="true" data-estilo="equilibrado">Equilibrado</button>
+          <button role="radio" aria-checked="false" data-estilo="quentes">Quentes</button>
+          <button role="radio" aria-checked="false" data-estilo="frios">Frios</button>
+          <button role="radio" aria-checked="false" data-estilo="aleatorio">Aleatório</button>
+        </div>
+      </div>
+      <p class="estilo-desc" id="estilo-desc"></p>
+      <ol class="bolas" id="bolas-jogo" aria-live="polite" aria-label="Jogo gerado"></ol>
+      <div class="acoes">
+        <button class="btn primario" id="gerar">Gerar jogo</button>
+        <button class="btn" id="copiar" disabled>Copiar</button>
+      </div>
+      <p class="aviso">Cada sorteio é independente: nenhum número fica "devendo". As estatísticas mostram o passado, não aumentam as chances. Jogue com responsabilidade.</p>
+    </section>
+  </main>
 
-     <section class="card generator-card" data-loteria="mega">
-  <h2>🎲 Gerador de Jogos • Mega-Sena</h2>
+  <footer class="rodape">
+    <p>Dados oficiais da Caixa, atualizados automaticamente todo dia · <span id="atualizado">—</span></p>
+    <p>
+      <a id="baixar-csv" href="dados/megasena.csv" download>Baixar todos os resultados (CSV)</a> ·
+      <a href="https://github.com/ArthurLacerdaa/Mega-Analise" target="_blank" rel="noopener">Código no GitHub</a> ·
+      Feito por <a href="https://www.linkedin.com/in/arthurdlacerda/" target="_blank" rel="noopener">Arthur Lacerda</a>
+    </p>
+  </footer>
 
-  <p class="generator-desc">
-    Gere um jogo equilibrado com base nas estatísticas acima.
-    Os números mais frequentes têm prioridade, sem excluir os menos sorteados.
-  </p>
-
-  <button id="gerarMega" class="generator-btn">
-    🎯 Gerar jogo inteligente
-  </button>
-
-  <div id="resultado-mega" class="resultado-jogo"></div>
-</section>
-
-<section class="card generator-card" data-loteria="lotofacil">
-  <h2>🎲 Gerador de Jogos • Lotofácil</h2>
-
-  <p class="generator-desc">
-    Gere um jogo equilibrado com base nas estatísticas acima.
-    Os números mais frequentes têm prioridade, sem excluir os menos sorteados.
-  </p>
-
-  <button id="gerarLotofacil" class="generator-btn">
-    🎯 Gerar jogo inteligente
-  </button>
-
-  <div id="resultado-lotofacil" class="resultado-jogo"></div>
-</section>
-
-    </main>
-
-    <footer class="footer">
-      <small>Desenvolvido por Arthur Lacerda</small>
-    </footer>
-  </div>
-
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
 </body>
 </html>

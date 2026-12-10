@@ -1,346 +1,255 @@
-:root{
-  --bg: linear-gradient(180deg,#0b1020 0%, #061018 100%);
-  --surface: rgba(255,255,255,0.06);
-  --glass-border: rgba(255,255,255,0.08);
-  --muted: rgba(255,255,255,0.75);
-  --accent: rgba(0, 230, 184, 1);
-  --accent-soft: rgba(0, 230, 184, 0.18);
-  --glass-radius: 16px;
-  --glass-padding: 18px;
-  --glass-blur: 10px;
-  --text: #eaf7f2;
-  --shadow: 0 10px 30px rgba(2,8,15,0.65);
-  --max-width: 1100px;
+/* AnalisaMega — tema escuro por padrão; a cor de destaque muda com a loteria. */
+:root {
+  --bg: #0b0f0d;
+  --bg2: #111714;
+  --card: #141b17;
+  --borda: #22302a;
+  --txt: #eef4f0;
+  --txt2: #a3b3aa;
+  --txt3: #6d7d74;
+  --acc: #2fd38b;        /* Mega-Sena: verde */
+  --acc-escuro: #138a58;
+  --acc-tinta: #06281a;
+  --quente: #ff8a3d;
+  --frio: #5fb4ff;
+  --raio: 18px;
+  --sombra: 0 20px 50px -30px rgba(0, 0, 0, .8);
+  --display: 'Space Grotesk', system-ui, sans-serif;
+  --corpo: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-
-
-body.light {
-  --bg: linear-gradient(180deg,#f3f8ff 0%, #eef6ff 100%);
-  --surface: rgba(255,255,255,0.6);
-  --glass-border: rgba(0,0,0,0.06);
-  --muted: #2b3a4a;
-  --accent: #0077ff;
-  --accent-soft: rgba(0,119,255,0.12);
-  --text: #0b1220;
-  --shadow: 0 8px 28px rgba(12,20,36,0.06);
+html[data-loteria="lotofacil"] {
+  --acc: #d46bff;        /* Lotofácil: roxo */
+  --acc-escuro: #8f2bb8;
+  --acc-tinta: #2a0a36;
 }
+html.claro {
+  --bg: #f4f6f3;
+  --bg2: #eaeee9;
+  --card: #ffffff;
+  --borda: #dde4de;
+  --txt: #102018;
+  --txt2: #4d5f55;
+  --txt3: #7d8c83;
+  --sombra: 0 20px 40px -30px rgba(20, 40, 30, .35);
+}
+html.claro[data-loteria="megasena"] { --acc: #13955c; --acc-tinta: #d9f3e6 }
+html.claro[data-loteria="lotofacil"] { --acc: #9b2fc4; --acc-tinta: #f3e2fa }
 
-
-*{box-sizing:border-box}
-html,body{height:100%}
-body{
-  margin:0;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+* { box-sizing: border-box; margin: 0; padding: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body {
+  font-family: var(--corpo);
   background: var(--bg);
-  color:var(--text);
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
+  color: var(--txt);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+  transition: background-color .3s;
 }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0 }
+a { color: var(--acc) }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px }
+h1, h2 { font-family: var(--display); letter-spacing: -.02em; line-height: 1.1 }
+h2 { font-size: 1.15rem; font-weight: 600 }
+.desc { color: var(--txt2); font-size: .92rem; margin-top: 4px }
+.rotulo { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--txt3) }
 
-
-.vh{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
-
-
-.app-shell{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
+/* ---------- topo ---------- */
+.topo {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px max(20px, calc((100vw - 1180px) / 2));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--borda);
 }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--txt); font-family: var(--display); font-size: 1.2rem; font-weight: 600; margin-right: auto }
+.marca b { color: var(--acc); font-weight: 700; transition: color .3s }
+.marca-bola { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 12%, var(--acc) 40%, var(--acc-escuro) 100%); box-shadow: 0 0 18px -4px var(--acc); transition: background .3s }
+.seletor { position: relative; display: flex; background: var(--bg2); border: 1px solid var(--borda); border-radius: 999px; padding: 4px }
+.seletor button { position: relative; z-index: 1; padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; color: var(--txt2); transition: color .25s }
+.seletor button[aria-selected="true"] { color: #fff }
+.seletor-fundo { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--acc-escuro); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), width .35s, background .3s }
+html.claro .seletor-fundo { background: var(--acc) }
+.icone { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda); background: var(--bg2) }
+.icone svg { width: 18px; height: 18px; fill: var(--txt2) }
 
+main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; display: grid; gap: 20px }
 
-.hero{
-  width:100%;
-  padding:34px 20px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  backdrop-filter: blur(3px) saturate(120%);
+/* ---------- bolas ---------- */
+.bolas { list-style: none; display: flex; flex-wrap: wrap; gap: 10px }
+.bola {
+  --t: 44px;
+  width: var(--t); height: var(--t); border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  font-family: var(--mono); font-weight: 700; font-size: calc(var(--t) * .38);
+  color: #fff;
+  background: radial-gradient(circle at 30% 28%, color-mix(in srgb, #fff 55%, var(--acc)) 0 10%, var(--acc) 45%, var(--acc-escuro) 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .25), 0 8px 18px -10px var(--acc);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
 }
-.hero-inner{
-  width:100%;
-  max-width:var(--max-width);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:18px;
+.bolas.grande .bola { --t: 64px }
+html[data-loteria="lotofacil"] .bolas.grande { gap: 8px; max-width: 440px; margin: 0 auto }
+html[data-loteria="lotofacil"] .bolas.grande .bola { --t: 48px }
+html[data-loteria="lotofacil"] .volante { max-width: 360px }
+.bola.entra { animation: entra .55s cubic-bezier(.3, 1.5, .5, 1) both }
+@keyframes entra { from { transform: translateY(-24px) scale(.4) rotate(-90deg); opacity: 0 } }
+.bola.fantasma { background: var(--bg2); box-shadow: none; color: var(--txt3); border: 1px dashed var(--borda); text-shadow: none }
+
+/* ---------- hero ---------- */
+.hero {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center;
+  padding: 28px; border-radius: 24px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 16%, var(--card)), var(--card) 60%);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sombra);
 }
+.hero h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: 6px; white-space: nowrap }
+.concurso { color: var(--acc); font-family: var(--mono); font-size: .7em; font-weight: 700; transition: color .3s }
+.hero .sub { color: var(--txt2); margin-top: 4px }
+.hero .bolas { justify-content: center }
+.proximo { position: relative; text-align: right; padding-left: 24px; border-left: 1px solid var(--borda) }
+.prox-data { font-family: var(--display); font-size: 1.15rem; font-weight: 600; margin-top: 4px }
+.prox-valor { color: var(--txt2); margin-top: 2px }
+.prox-valor b { color: var(--txt); font-family: var(--display); font-size: 1.3rem }
+.selo { position: absolute; top: -34px; right: 0; padding: 4px 12px; border-radius: 999px; background: var(--quente); color: #241000; font-weight: 700; font-size: .8rem; animation: pulsa 1.6s ease-in-out infinite }
+@keyframes pulsa { 50% { transform: scale(1.06) } }
 
+/* ---------- KPIs ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+.kpi { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 20px; display: grid; gap: 2px }
+.kpi span { color: var(--txt2); font-size: .85rem }
+.kpi b { font-family: var(--display); font-size: 1.9rem; font-weight: 700; line-height: 1.15 }
+.kpi small { color: var(--txt3); font-size: .8rem }
 
-.brand h1{
-  margin:0;
-  font-size:1.6rem;
-  letter-spacing:0.6px;
-  font-weight:800;
-  background:linear-gradient(90deg,var(--accent), #00bfa0);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+/* ---------- cards ---------- */
+.card { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 22px; box-shadow: var(--sombra) }
+.card-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chips button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borda); font-size: .85rem; font-weight: 500; color: var(--txt2); transition: all .2s }
+.chips button:hover { color: var(--txt); border-color: var(--txt3) }
+.chips button[aria-checked="true"] { background: var(--acc-tinta); border-color: var(--acc); color: var(--acc) }
+
+/* ---------- volante ---------- */
+.volante-grid { display: grid; grid-template-columns: 1fr 280px; gap: 22px; align-items: stretch }
+.volante { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; align-content: start }
+html[data-loteria="lotofacil"] .volante { grid-template-columns: repeat(5, 1fr); }
+.cel {
+  aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center;
+  font-family: var(--mono); font-weight: 700; font-size: clamp(.8rem, 1.4vw, 1rem);
+  background: color-mix(in srgb, var(--acc) calc(var(--i, 0) * 85%), var(--bg2));
+  color: var(--txt);
+  border: 1px solid transparent;
+  transition: background .4s, transform .15s, border-color .15s;
 }
-.tagline{
-  margin:4px 0 0;
-  font-size:0.92rem;
-  color:var(--muted);
-}
+.cel.forte { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35) }
+.cel:hover { transform: translateY(-2px) }
+.cel[aria-selected="true"] { border-color: var(--txt); transform: scale(1.06) }
+.escala { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--txt3); font-size: .8rem }
+.escala i { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--bg2), var(--acc)) }
 
+.detalhe { background: var(--bg2); border: 1px solid var(--borda); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px }
+.detalhe-vazio { margin: auto; text-align: center; color: var(--txt3); display: grid; justify-items: center; gap: 10px; padding: 20px 0 }
+.detalhe .bola { --t: 72px }
+.det-topo { display: flex; align-items: center; gap: 14px }
+.det-topo p { color: var(--txt2); font-size: .9rem }
+.det-topo b { display: block; font-family: var(--display); font-size: 1.4rem; color: var(--txt) }
+.det-lista { list-style: none; display: grid; gap: 8px }
+.det-lista li { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; padding-bottom: 8px; border-bottom: 1px dashed var(--borda) }
+.det-lista li:last-child { border: 0; padding: 0 }
+.det-lista span { color: var(--txt2) }
+.det-lista b { font-family: var(--mono) }
+.pos { color: var(--acc) }
+.neg { color: var(--frio) }
 
-.controls{
-  display:flex;
-  gap:12px;
-  align-items:center;
-}
-.search input{
-  width:180px;
-  padding:10px 12px;
-  border-radius:12px;
-  background:var(--surface);
-  border:1px solid var(--glass-border);
-  color:var(--text);
-  outline:none;
-  backdrop-filter: blur(var(--glass-blur));
-  transition: box-shadow .18s ease, transform .12s ease;
-}
-.search input:focus{ box-shadow: 0 8px 24px rgba(0,0,0,0.25); transform:translateY(-1px); }
+/* ---------- rankings ---------- */
+.rankings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px }
+.ranking { list-style: none; display: grid; gap: 8px; margin-top: 14px }
+.ranking li { display: grid; grid-template-columns: 20px 34px 1fr auto; align-items: center; gap: 10px; font-size: .88rem }
+.ranking .pos-n { color: var(--txt3); font-family: var(--mono); font-size: .75rem }
+.ranking .bola { --t: 34px }
+.ranking .trilho { height: 6px; border-radius: 3px; background: var(--bg2); overflow: hidden }
+.ranking .trilho i { display: block; height: 100%; border-radius: 3px; background: var(--acc); width: 0; transition: width .8s cubic-bezier(.2, .8, .2, 1) }
+#r-frios .trilho i { background: var(--frio) }
+#r-atrasados .trilho i { background: var(--quente) }
+.ranking .val { font-family: var(--mono); color: var(--txt2); font-size: .8rem; min-width: 56px; text-align: right }
 
-.buttons{ display:flex; gap:8px; align-items:center; }
-.buttons button{
-  padding:9px 12px;
-  border-radius:10px;
-  background:var(--surface);
-  border:1px solid var(--glass-border);
-  color:var(--text);
-  cursor:pointer;
-  font-weight:600;
-  backdrop-filter: blur(var(--glass-blur));
-  transition: transform .12s ease, box-shadow .12s ease;
-}
-.buttons button:hover{ transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+/* ---------- barras ---------- */
+.barras { position: relative; height: 240px; display: flex; align-items: flex-end; gap: 3px; padding-top: 10px; margin-bottom: 22px }
+.barras .b { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: pointer }
+.barras .b i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--acc) 45%, var(--bg2)); height: 0; transition: height .7s cubic-bezier(.2, .8, .2, 1), background .2s }
+.barras .b:hover i, .barras .b.sel i { background: var(--acc) }
+.barras .b::after { content: attr(data-n); position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: .62rem; color: var(--txt3) }
+html[data-loteria="megasena"] .barras .b:not(:nth-child(5n))::after { content: '' }
+.barras .dica { position: absolute; z-index: 2; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--txt); color: var(--bg); padding: 4px 8px; border-radius: 6px; font-size: .75rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s }
+.barras .b:hover .dica { opacity: 1 }
+.barras .esperado { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--txt3); pointer-events: none }
 
+/* ---------- pares e últimos ---------- */
+.dupla { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px }
+.pares { display: grid; gap: 8px; margin-top: 16px }
+.pares div { display: grid; grid-template-columns: 74px 1fr 52px; align-items: center; gap: 10px; font-size: .85rem; color: var(--txt2) }
+.pares i { display: block; height: 14px; border-radius: 4px; background: linear-gradient(90deg, var(--acc-escuro), var(--acc)); width: 0; transition: width .8s cubic-bezier(.2, .8, .2, 1) }
+.pares b { font-family: var(--mono); font-weight: 500; text-align: right }
+.ultimos { list-style: none; display: grid; margin-top: 10px }
+.ultimos > li { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borda) }
+.ultimos > li:last-child { border: 0 }
+.ultimos small { display: block; color: var(--txt3); font-size: .75rem }
+.ultimos b { font-family: var(--mono); font-size: .9rem }
+.ultimos .bolas { gap: 5px }
+.ultimos .bola { --t: 30px }
+html[data-loteria="lotofacil"] .ultimos .bola { --t: 26px }
 
-.layout{
-  width:100%;
-  max-width:var(--max-width);
-  display:grid;
-  grid-template-columns: 320px 1fr;
-  gap:22px;
-  margin:28px 20px;
-  align-items:start;
-}
+/* ---------- gerador ---------- */
+.gerador .bolas { min-height: 64px; margin: 8px 0 18px }
+.gerador .bola { --t: 56px }
+html[data-loteria="lotofacil"] .gerador .bola { --t: 46px }
+.estilo-desc { color: var(--txt2); font-size: .9rem; margin-top: -6px }
+.acoes { display: flex; gap: 10px }
+.btn { padding: 11px 22px; border-radius: 999px; border: 1px solid var(--borda); font-weight: 600; transition: transform .15s, background .2s, opacity .2s }
+.btn:hover:not(:disabled) { transform: translateY(-1px) }
+.btn:disabled { opacity: .45; cursor: default }
+.btn.primario { background: var(--acc); border-color: var(--acc); color: #06150d }
+html[data-loteria="lotofacil"] .btn.primario { color: #1d0627 }
+html.claro .btn.primario { color: #fff }
+.aviso { margin-top: 18px; color: var(--txt3); font-size: .82rem; max-width: 720px }
 
+/* ---------- rodapé e toast ---------- */
+.rodape { text-align: center; color: var(--txt3); font-size: .85rem; padding: 10px 20px 40px; display: grid; gap: 6px }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--txt); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: .9rem; opacity: 0; pointer-events: none; transition: all .25s }
+.toast.on { opacity: 1; transform: translate(-50%, 0) }
 
-
-
-.card{
-  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--glass-radius);
-  padding: var(--glass-padding);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(120%);
-}
-
-
-.summary { display:flex; flex-direction:column; gap:12px; min-height:120px; }
-.legend{ display:flex; gap:10px; font-size:0.9rem; color:var(--muted); margin-top:6px; }
-.swatch{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:8px; vertical-align:middle; border:1px solid rgba(0,0,0,0.06) }
-.swatch-1{ background: linear-gradient(180deg,var(--accent), #00bfa0); }
-.swatch-2{ background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border: 1px solid rgba(0,0,0,0.04) }
-
-
-.topcard ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-#top10 li{
-  display:flex; justify-content:space-between; gap:12px; align-items:center;
-  padding:10px; border-radius:10px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-  border:1px solid rgba(255,255,255,0.02);
-  transition: transform .12s ease, box-shadow .12s ease;
-}
-#top10 li:hover{ transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
-.rank{ font-weight:800; color:var(--muted); width:36px; text-align:left }
-.num{ font-weight:800 }
-.meta{ color:var(--muted); font-size:0.95rem }
-
-
-.chartcard .chart-wrap{ height:420px; width:100%; position:relative; }
-.chart-wrap canvas{ width:100% !important; height:100% !important }
-
-
-.footer{ width:100%; text-align:center; color:var(--muted); padding:22px 0; margin-top:auto; }
-
-@media (max-width:980px){
-  .layout{ grid-template-columns: 1fr; }
-  .hero-inner{ flex-direction:column; align-items:flex-start; gap:12px; }
-  .search input{ width:100% }
-  .chartcard .chart-wrap{ height:380px }
-}
-@media (max-width:480px){
-  .hero-inner{ padding:8px 0 }
-  .brand h1{ font-size:1.2rem }
-  .chartcard .chart-wrap{ height:300px }
-}
-
-
-
-.layout {
-  margin: 28px auto;
-  justify-content: center;
-  align-items: start;
-  grid-template-columns: 300px 1fr;
-  max-width: 1150px;
-  width: 100%;
-}
-
-
-.card {
-  width: 100%;
-}
-
-
-body.light .chartcard canvas {
-  background-color: transparent !important;
-}
-
-body.light .chartcard .chart-wrap {
-  background-color: transparent !important;
-}
-
-body.light .chartcard {
-  --bar-bg-light: rgba(0, 0, 0, 0.12);
-  --bar-border-light: rgba(0, 0, 0, 0.22);
-}
-
-
-.chartcard {
-  grid-column: 1 / -1;
-}
-
-
+/* ---------- responsivo ---------- */
 @media (max-width: 980px) {
-
-
-  .layout {
-    width: 100%;
-    overflow: hidden;
-    grid-template-columns: 1fr;
-  }
-
-
-  .card {
-    width: 100%;
-    max-width: 100%;
-  }
-
-
-  #top10 li {
-    flex-wrap: wrap;
-    word-break: break-word;
-  }
-
-
-  #top10 li .meta {
-    text-align: right;
-    width: 100%;
-  }
+  .hero { grid-template-columns: 1fr; text-align: center }
+  .proximo { text-align: center; border: 0; padding: 18px 0 0; border-top: 1px solid var(--borda) }
+  .selo { position: static; display: inline-block; margin-bottom: 8px }
+  .kpis { grid-template-columns: repeat(2, 1fr) }
+  .volante-grid { grid-template-columns: 1fr }
+  .rankings { grid-template-columns: 1fr }
+  .dupla { grid-template-columns: 1fr }
 }
-
-
-.lottery-switch{
-  margin-top: 14px;
-  display: inline-flex;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(120%);
-  box-shadow: var(--shadow);
+@media (max-width: 560px) {
+  .topo { flex-wrap: wrap; gap: 10px }
+  .seletor { order: 3; width: 100% }
+  .seletor button { flex: 1 }
+  .hero { padding: 22px 16px }
+  .hero h1 { white-space: normal }
+  .bolas.grande { gap: 8px }
+  .bolas.grande .bola { --t: 42px }
+  html[data-loteria="lotofacil"] .bolas.grande .bola { --t: 38px }
+  .kpi b { font-size: 1.5rem }
+  .volante { gap: 5px }
+  .cel { border-radius: 8px }
+  .card { padding: 18px 14px }
+  .barras { height: 180px; gap: 1px }
+  .ultimos > li { grid-template-columns: 1fr }
+  .gerador .bola { --t: 44px }
+  html[data-loteria="lotofacil"] .gerador .bola { --t: 38px }
 }
-
-.lottery-btn{
-  appearance: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--muted);
-  background: transparent;
-  transition: all .18s ease;
-}
-
-.lottery-btn:hover{
-  color: var(--text);
-  background: rgba(255,255,255,0.08);
-}
-
-.lottery-btn.active{
-  color: #06231d;
-  background: linear-gradient(180deg,var(--accent), #00bfa0);
-  box-shadow: 0 6px 18px rgba(0,230,184,0.35);
-}
-
-body.light .lottery-btn.active{
-  color: #fff;
-}
-
-
-
-.generator-card{
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.generator-card h2{
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.generator-btn{
-  align-self: flex-start;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: linear-gradient(180deg,var(--accent), #00bfa0);
-  color: #06231d;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0,230,184,0.35);
-  transition: transform .12s ease, box-shadow .12s ease;
-}
-
-.generator-btn:hover{
-  transform: translateY(-3px);
-  box-shadow: 0 10px 26px rgba(0,230,184,0.45);
-}
-
-.generator-desc{
-  margin: 8px 0 14px;
-  font-size: 0.95rem;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-body.light .generator-btn{
-  color: #fff;
-}
-
-.resultado-jogo{
-  margin-top: 18px;
-}
-
-.resultado-jogo{
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-/* Mobile */
-@media (max-width: 480px){
-  .generator-btn{
-    width: 100%;
-    text-align: center;
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
 }
