@@ -68,7 +68,8 @@ h2 { font-size: 1.15rem; font-weight: 600 }
 }
 .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--txt); font-family: var(--display); font-size: 1.2rem; font-weight: 600; margin-right: auto }
 .marca b { color: var(--acc); font-weight: 700; transition: color .3s }
-.marca-bola { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 12%, var(--acc) 40%, var(--acc-escuro) 100%); box-shadow: 0 0 18px -4px var(--acc); transition: background .3s }
+.marca-bola { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, #fff 70%, var(--acc)) 0, var(--acc) 50%, var(--acc-escuro) 100%); box-shadow: 0 0 18px -4px var(--acc); transition: background .3s }
+.marca-bola svg { width: 100%; height: 100%; fill: #fff }
 .seletor { position: relative; display: flex; background: var(--bg2); border: 1px solid var(--borda); border-radius: 999px; padding: 4px }
 .seletor button { position: relative; z-index: 1; padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; color: var(--txt2); transition: color .25s }
 .seletor button[aria-selected="true"] { color: #fff }
