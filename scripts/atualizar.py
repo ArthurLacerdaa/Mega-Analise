@@ -6,7 +6,7 @@ Uso:  python scripts/atualizar.py
 - Gera dados/<loteria>.json com frequência, atraso, números quentes e frios, pares/ímpares etc.
 - Usa só a biblioteca padrão do Python, para rodar no GitHub Actions sem instalar nada.
 
-Fonte: API pública do portal de loterias da Caixa.
+Fonte: API pública do portal de loterias da Caixa (com um espelho público de reserva).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import csv
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 API = "https://servicebus2.caixa.gov.br/portaldeloterias/api/{loteria}/{concurso}"
+ESPELHO = "https://loteriascaixa-api.herokuapp.com/api/{loteria}/{concurso}"
 DADOS = Path(__file__).resolve().parent.parent / "dados"
 
 LOTERIAS = {
@@ -33,19 +35,52 @@ LOTERIAS = {
 RECENTES = 100
 
 
-def buscar(loteria: str, concurso: int | str = "", tentativas: int = 4) -> dict | None:
-    url = API.format(loteria=loteria, concurso=concurso)
+def _baixar(url: str, tentativas: int) -> dict | None:
     pedido = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 AnalisaMega"})
     for i in range(tentativas):
         try:
             with urllib.request.urlopen(pedido, timeout=20) as resp:
                 return json.load(resp)
-        except Exception as erro:  # noqa: BLE001 - rede instável: tenta de novo
-            if i == tentativas - 1:
-                print(f"  ! {loteria} {concurso}: {erro}", file=sys.stderr)
+        except urllib.error.HTTPError as erro:
+            if erro.code in (403, 404):  # bloqueado ou inexistente: não adianta insistir
                 return None
-            time.sleep(1.5 * (i + 1))
+        except Exception:  # noqa: BLE001 - rede instável: tenta de novo
+            pass
+        time.sleep(1.5 * (i + 1))
     return None
+
+
+def _do_espelho(j: dict) -> dict:
+    """Converte a resposta do espelho para o formato da API da Caixa."""
+    return {
+        "numero": j["concurso"],
+        "dataApuracao": j["data"],
+        "listaDezenas": j["dezenas"],
+        "acumulado": j.get("acumulou"),
+        "numeroConcursoProximo": j.get("proximoConcurso"),
+        "dataProximoConcurso": j.get("dataProximoConcurso"),
+        "valorEstimadoProximoConcurso": j.get("valorEstimadoProximoConcurso"),
+    }
+
+
+# A Caixa costuma bloquear (403) servidores fora do Brasil, como os do GitHub Actions.
+# Nesse caso, uso um espelho público e aberto da mesma API.
+_caixa_bloqueada = False
+
+
+def buscar(loteria: str, concurso: int | str = "", tentativas: int = 4) -> dict | None:
+    global _caixa_bloqueada
+    if not _caixa_bloqueada:
+        j = _baixar(API.format(loteria=loteria, concurso=concurso), tentativas)
+        if j:
+            return j
+        _caixa_bloqueada = True
+        print("  (API da Caixa indisponível, usando o espelho)", file=sys.stderr)
+    j = _baixar(ESPELHO.format(loteria=loteria, concurso=concurso or "latest"), tentativas)
+    if j is None:
+        print(f"  ! {loteria} {concurso}: sem resposta", file=sys.stderr)
+        return None
+    return _do_espelho(j)
 
 
 def para_linha(j: dict) -> dict:
@@ -82,7 +117,8 @@ def atualizar_sorteios(loteria: str) -> tuple[list[dict], dict]:
     ultimo = buscar(loteria)
     if ultimo is None:
         raise SystemExit(f"Não foi possível consultar o último concurso da {loteria}.")
-    numero_ultimo = int(ultimo["numero"])
+    # Se a fonte estiver atrasada em relação ao que já temos, não volta atrás.
+    numero_ultimo = max(int(ultimo["numero"]), max(sorteios, default=0))
 
     faltando = [n for n in range(1, numero_ultimo + 1) if n not in sorteios]
     print(f"{loteria}: último concurso {numero_ultimo}, faltando {len(faltando)}")
@@ -116,6 +152,8 @@ def estatisticas(loteria: str, sorteios: list[dict], ultimo: dict) -> dict:
         for d in s["dezenas"]:
             ultima_vez[d] = s["concurso"]
     n_ultimo = sorteios[-1]["concurso"]
+    if int(ultimo["numero"]) < n_ultimo:  # fonte atrasada: dados do próximo concurso estariam velhos
+        ultimo = {}
 
     esperado = total * cfg["dezenas"] / cfg["maior"]
     lista_numeros = [
