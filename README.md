@@ -1,78 +1,49 @@
 # AnalisaMega
 
-Plataforma web para análise estatística dos resultados da Mega-Sena e Lotofácil.
+Estatísticas da **Mega-Sena** e da **Lotofácil**, atualizadas sozinhas todo dia com os resultados oficiais da Caixa.
 
-🔗 Aplicação online: https://analisamega.vercel.app  
-📂 Repositório: https://github.com/ArthurLacerdaa/Mega-Analise
+🔗 **Site:** https://analisamega.vercel.app
 
----
+## O que tem no site
 
-## Sobre o Projeto
+- **Último resultado** com as dezenas, a data do próximo concurso e a estimativa do prêmio.
+- **Volante em mapa de calor:** cada número colorido pela frequência de todos os tempos, dos últimos 100 sorteios ou pelo atraso. Clique em um número para ver os detalhes dele.
+- **Rankings** dos mais sorteados, menos sorteados e mais atrasados.
+- **Frequência de cada número** comparada ao esperado se todos saíssem igual.
+- **Pares por sorteio**, soma média e os **10 últimos resultados**.
+- **Gerador de jogos** com quatro estilos: equilibrado, quentes, frios e aleatório.
+- Tema claro e escuro, funciona bem no celular, e o histórico completo pode ser baixado em CSV.
 
-O **AnalisaMega** é uma aplicação que organiza e analisa dados históricos dos sorteios da Mega-Sena e Lotofácil, apresentando estatísticas claras sobre a frequência dos números sorteados.
+> As estatísticas mostram o passado. Cada sorteio é independente e nenhum número fica "devendo". O projeto tem fins estatísticos e educacionais.
 
-O objetivo do projeto é transformar dados brutos em informações acessíveis, permitindo uma visualização simples e objetiva dos resultados.
+## Como funciona
 
-> Este projeto tem finalidade **estatística e educacional**, não garantindo resultados em apostas.
+```
+GitHub Actions (todo dia)
+  └─ scripts/atualizar.py ── API de loterias da Caixa
+        ├─ dados/megasena.csv   (histórico completo)
+        ├─ dados/megasena.json  (estatísticas que o site lê)
+        ├─ dados/lotofacil.csv
+        └─ dados/lotofacil.json
+  └─ commit se saiu sorteio novo ── a Vercel publica sozinha
+```
 
----
+- **`scripts/atualizar.py`** baixa só os concursos que faltam e recalcula tudo. Usa apenas a biblioteca padrão do Python.
+- **`index.html`, `style.css`, `app.js`** formam o site: HTML, CSS e JavaScript puros, sem framework e sem biblioteca de gráficos.
 
-## Funcionalidades
+## Rodar localmente
 
-- Visualização dos números mais sorteados
-- Visualização dos números menos sorteados
-- Consulta individual por número
-- Exibição clara e responsiva dos dados
-- Download dos dados em formato CSV
-- Geração de jogos
-
----
-
-## Tecnologias Utilizadas
-
-- **Frontend:** HTML, CSS, JavaScript
-- **Análise de Dados:** Python
-- **Dados:** Arquivos CSV e JSON
-- **Hospedagem:** Vercel
-
----
-
-## Estrutura do Projeto
-
-Mega-Analise
-├── analisar_mega.py
-├── baixar_mega.py
-├── app.js
-├── index.html
-├── style.css
-├── mega.csv
-├── lotofacil.json
-├── stats.json
-└── README.md
-
----
-
-## Como Executar Localmente
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/ArthurLacerdaa/Mega-Analise.git
-
-Acesse a pasta do projeto:
-
+```bash
+git clone https://github.com/ArthurLacerdaa/Mega-Analise.git
 cd Mega-Analise
+python scripts/atualizar.py      # opcional: traz os sorteios mais recentes
+python -m http.server 8000       # abra http://localhost:8000
+```
 
-Abra o arquivo index.html no navegador
+## Tecnologias
 
----
-
-## Contribuições
-
-Contribuições são bem-vindas.
-Sinta-se à vontade para abrir uma issue ou enviar um pull request com sugestões de melhorias, correções ou novas funcionalidades.
-
----
+HTML, CSS e JavaScript · Python · GitHub Actions · Vercel
 
 ## Autor
 
-Desenvolvido por Arthur Lacerda
+Feito por [Arthur Lacerda](https://www.linkedin.com/in/arthurdlacerda/).
